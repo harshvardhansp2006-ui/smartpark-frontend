@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — SmartPark</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/dashboard.css">
+<link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+<div class="app-shell">
+
+  <aside class="sidebar" id="sidebarMount"></aside>
+
+  <div class="main">
+    <header class="navbar">
+      <button class="navbar__menu-btn"><i class="fa-solid fa-bars"></i></button>
+      <div>
+        <div class="navbar__title">Dashboard</div>
+        <div class="navbar__subtitle">Live overview of your facility</div>
+      </div>
+      <div class="navbar__search"><i class="fa-solid fa-magnifying-glass"></i><input data-global-search autocomplete="off" placeholder="Search vehicle number or owner…"></div>
+      <div class="navbar__actions">
+        <button class="navbar__icon-btn" data-theme-toggle title="Toggle theme"><i class="fa-solid fa-moon"></i></button>
+        <a href="booking.html" class="btn btn-primary btn-sm"><i class="fa-solid fa-plus"></i> New booking</a>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <h1>Good to see you 👋</h1>
+          <p>Here's what's happening across your parking facility right now.</p>
+        </div>
+        <div class="pill-tabs">
+          <button class="pill-tab active" data-period="today">Today</button>
+          <button class="pill-tab" data-period="week">Last 7 days</button>
+          <button class="pill-tab" data-period="month">This month</button>
+        </div>
+      </div>
+
+      <div class="grid grid-4 mb-16">
+        <div class="card stat-card stat-card--green">
+          <div class="stat-card__top"><div class="stat-card__icon"><i class="fa-solid fa-circle-check"></i></div></div>
+          <div class="stat-card__value num" id="dashAvailable">—</div>
+          <div class="stat-card__label">Available now</div>
+          <div class="stat-card__delta up" id="dashAvailSub"><i class="fa-solid fa-bolt"></i> Updated live</div>
+        </div>
+        <div class="card stat-card stat-card--red">
+          <div class="stat-card__top"><div class="stat-card__icon"><i class="fa-solid fa-car"></i></div></div>
+          <div class="stat-card__value num" id="dashActive">—</div>
+          <div class="stat-card__label">Active sessions</div>
+          <div class="stat-card__delta down"><i class="fa-solid fa-stopwatch"></i> Currently parked</div>
+        </div>
+        <div class="card stat-card stat-card--amber">
+          <div class="stat-card__top"><div class="stat-card__icon"><i class="fa-solid fa-indian-rupee-sign"></i></div></div>
+          <div class="stat-card__value num" id="dashRevenue">—</div>
+          <div class="stat-card__label" id="dashRevenueLabel">Revenue</div>
+          <div class="stat-card__delta up" id="dashRevenueSub"><i class="fa-solid fa-arrow-trend-up"></i> Paid sessions</div>
+        </div>
+        <div class="card stat-card stat-card--brand">
+          <div class="stat-card__top"><div class="stat-card__icon"><i class="fa-solid fa-right-to-bracket"></i></div></div>
+          <div class="stat-card__value num" id="dashCheckIns">—</div>
+          <div class="stat-card__label" id="dashCheckInsLabel">Check-ins</div>
+          <div class="stat-card__delta up"><i class="fa-solid fa-car-side"></i> Vehicles parked</div>
+        </div>
+      </div>
+
+      <div class="grid mb-16" style="grid-template-columns:1.5fr 1fr">
+        <div class="card">
+          <div class="card__head"><div><h3 id="trendTitle">Collections</h3><p id="trendSub">—</p></div></div>
+          <div class="card__body"><div class="bar-chart" id="trendChart" style="min-height:160px"></div></div>
+        </div>
+        <div class="card">
+          <div class="card__head"><div><h3>Period summary</h3><p id="summarySub">—</p></div></div>
+          <div class="card__body kv-list" id="periodSummary"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-3 mb-16" style="grid-template-columns:1.3fr 1fr">
+        <div class="card">
+          <div class="card__head">
+            <div><h3>Facility snapshot</h3><p>Slot status across all floors</p></div>
+            <a href="parking.html" class="btn btn-secondary btn-sm">Open live grid <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+          <div class="card__body">
+            <div class="slot-legend">
+              <div class="slot-legend__item"><span class="slot-legend__swatch available"></span>Available</div>
+              <div class="slot-legend__item"><span class="slot-legend__swatch occupied"></span>Occupied</div>
+              <div class="slot-legend__item"><span class="slot-legend__swatch reserved"></span>Reserved</div>
+              <div class="slot-legend__item"><span class="slot-legend__swatch maintenance"></span>Maintenance</div>
+            </div>
+            <div class="slot-grid" id="dashSlotPreview"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card__head"><div><h3>Recent activity</h3><p>Latest check-ins & check-outs</p></div></div>
+          <div class="card__body" id="dashActivity" style="padding-top:6px"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card__head"><div><h3>Quick check-out lookup</h3><p>Find an active booking by vehicle number</p></div></div>
+          <div class="card__body">
+            <div class="field" style="margin-bottom:12px">
+              <div class="input-icon-wrap">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input class="input" id="quickLookup" placeholder="e.g. RJ19AB1234">
+              </div>
+            </div>
+            <div id="quickLookupResult" class="empty-state" style="padding:30px 10px">
+              <div class="empty-state__icon"><i class="fa-solid fa-car"></i></div>
+              <h4>Search a vehicle</h4>
+              <p>Enter a vehicle number to see its live session and running fare.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card__head"><div><h3>Get started</h3><p>Common actions</p></div></div>
+          <div class="card__body" style="display:flex;flex-direction:column;gap:10px">
+            <a href="booking.html" class="btn btn-secondary btn-block" style="justify-content:flex-start"><i class="fa-solid fa-circle-plus"></i> Start a new booking</a>
+            <a href="parking.html" class="btn btn-secondary btn-block" style="justify-content:flex-start"><i class="fa-solid fa-square-parking"></i> Open the live slot grid</a>
+            <a href="vehicles.html" class="btn btn-secondary btn-block" style="justify-content:flex-start"><i class="fa-solid fa-car-side"></i> Manage vehicle records</a>
+            <a href="admin.html" data-role="ADMIN" class="btn btn-secondary btn-block" style="justify-content:flex-start"><i class="fa-solid fa-chart-pie"></i> View analytics</a>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<nav class="mobile-tabbar" id="tabbarMount"></nav>
+
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>

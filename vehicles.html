@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vehicles — SmartPark</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/dashboard.css">
+<link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+<div class="app-shell">
+
+  <aside class="sidebar" id="sidebarMount"></aside>
+
+  <div class="main">
+    <header class="navbar">
+      <button class="navbar__menu-btn"><i class="fa-solid fa-bars"></i></button>
+      <div><div class="navbar__title">Vehicles</div><div class="navbar__subtitle">Registered vehicle directory</div></div>
+      <div class="navbar__search"><i class="fa-solid fa-magnifying-glass"></i><input id="vehicleSearch" placeholder="Search number or owner…"></div>
+      <div class="navbar__actions">
+        <button class="navbar__icon-btn" data-theme-toggle title="Toggle theme"><i class="fa-solid fa-moon"></i></button>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="role-note" data-role="OPERATOR"><i class="fa-solid fa-lock"></i> Owner mobile numbers are masked for privacy. Only administrators can see full numbers or delete vehicle records.</div>
+      <div class="page-head">
+        <div><h1>Vehicle Records</h1><p><span id="vehicleCount">— vehicles</span> registered in the system</p></div>
+        <button class="btn btn-primary" id="addVehicleBtn"><i class="fa-solid fa-plus"></i> Add vehicle</button>
+      </div>
+
+      <div class="card">
+        <div class="card__body" style="padding-bottom:0">
+          <div class="floor-tabs" id="vehicleTypeTabs">
+            <button class="floor-tab active" data-type-filter-v data-value="ALL">All types</button>
+            <button class="floor-tab" data-type-filter-v data-value="TWO_WHEELER">Two Wheeler</button>
+            <button class="floor-tab" data-type-filter-v data-value="CAR">Car</button>
+            <button class="floor-tab" data-type-filter-v data-value="SUV">SUV</button>
+            <button class="floor-tab" data-type-filter-v data-value="TRUCK">Truck</button>
+          </div>
+        </div>
+
+        <div class="table-wrap" id="vehiclesTableWrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Vehicle number</th><th>Owner</th><th>Phone</th><th>Type</th><th>Status</th><th>Visits</th><th></th></tr>
+            </thead>
+            <tbody id="vehiclesTableBody"></tbody>
+          </table>
+        </div>
+        <div class="empty-state" id="vehiclesEmpty" style="display:none">
+          <div class="empty-state__icon"><i class="fa-solid fa-car-side"></i></div>
+          <h4>No vehicles found</h4>
+          <p>Try a different search, or add a new vehicle to get started.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<nav class="mobile-tabbar" id="tabbarMount"></nav>
+
+<div class="modal-overlay" id="vehicleModal">
+  <div class="modal">
+    <div class="modal__head">
+      <div><h3 id="vehicleModalTitle">Add vehicle</h3><p>Vehicle records are shared across bookings</p></div>
+      <button class="modal__close" data-close-modal="vehicleModal"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <form id="vehicleForm">
+      <div class="modal__body">
+        <div class="field" id="vNumberField">
+          <label for="vNumber">Vehicle number</label>
+          <input class="input" id="vNumber" style="text-transform:uppercase" placeholder="e.g. RJ19AB1234" required>
+          <div class="hint">Format: 2 letters + RTO code + series + 4 digits</div>
+          <div class="error-msg">Enter a valid Indian vehicle number, e.g. RJ19AB1234</div>
+        </div>
+        <div class="field"><label for="vOwner">Owner name</label><input class="input" id="vOwner" placeholder="Full name" required></div>
+        <div class="field"><label for="vPhone">Phone number</label><input class="input" id="vPhone" placeholder="10-digit number"></div>
+        <div class="field"><label for="vType">Vehicle type</label>
+          <select class="input" id="vType">
+            <option value="TWO_WHEELER">Two Wheeler</option>
+            <option value="CAR">Car</option>
+            <option value="SUV">SUV</option>
+            <option value="TRUCK">Truck</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal__foot">
+        <button type="button" class="btn btn-secondary" data-close-modal="vehicleModal">Cancel</button>
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save vehicle</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+<script src="js/vehicles.js"></script>
+</body>
+</html>

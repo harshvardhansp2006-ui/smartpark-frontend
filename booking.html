@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>New Booking — SmartPark</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/dashboard.css">
+<link rel="stylesheet" href="css/responsive.css">
+<style>
+  .wiz-dots { display: flex; align-items: center; gap: 0; margin-bottom: 30px; }
+  .wiz-dot { display: flex; align-items: center; gap: 10px; color: var(--muted-2); font-size: 13px; font-weight: 600; }
+  .wiz-dot span { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--border); display: grid; place-items: center; font-family: var(--font-display); transition: all 0.2s var(--ease); }
+  .wiz-dot.active { color: var(--ink); }
+  .wiz-dot.active span { border-color: var(--brand); color: var(--brand); background: var(--brand-light); }
+  .wiz-dot.done span { border-color: var(--available); background: var(--available); color: #fff; }
+  .wiz-dot.done span::before { content: '\f00c'; font-family: 'Font Awesome 6 Free'; font-weight: 900; }
+  .wiz-line { width: 60px; height: 2px; background: var(--border); margin: 0 8px; }
+  .wiz-step { display: none; }
+  .wiz-step.is-active { display: block; animation: fade-up 0.3s var(--ease); }
+  @keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .summary-row { display: flex; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid var(--border-soft); font-size: 13.5px; }
+  .summary-row:last-child { border-bottom: none; }
+  .summary-row span:first-child { color: var(--muted); }
+  .summary-row span:last-child { font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <aside class="sidebar" id="sidebarMount"></aside>
+
+  <div class="main">
+    <header class="navbar">
+      <button class="navbar__menu-btn"><i class="fa-solid fa-bars"></i></button>
+      <div><div class="navbar__title">New Booking</div><div class="navbar__subtitle">Guided vehicle check-in</div></div>
+      <div class="navbar__actions" style="margin-left:auto">
+        <button class="navbar__icon-btn" data-theme-toggle title="Toggle theme"><i class="fa-solid fa-moon"></i></button>
+        <a href="parking.html" class="btn btn-secondary btn-sm"><i class="fa-solid fa-square-parking"></i> Live grid</a>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="page-head"><div><h1>Book a parking slot</h1><p>Three quick steps — vehicle details, slot selection, confirmation.</p></div></div>
+
+      <div class="card card-pad" id="bookingWizard" style="max-width:720px;margin:0 auto">
+        <div class="wiz-dots">
+          <div class="wiz-dot active" data-step="1"><span>1</span> Vehicle</div>
+          <div class="wiz-line"></div>
+          <div class="wiz-dot" data-step="2"><span>2</span> Slot</div>
+          <div class="wiz-line"></div>
+          <div class="wiz-dot" data-step="3"><span>3</span> Confirm</div>
+        </div>
+
+        <!-- Step 1 -->
+        <div class="wiz-step is-active" data-step="1">
+          <div class="field" id="bkVehicleNumberField">
+            <label for="bkVehicleNumber">Vehicle number</label>
+            <input class="input" id="bkVehicleNumber" placeholder="e.g. RJ19AB1234" style="text-transform:uppercase">
+            <div class="hint">Format: 2 letters + RTO code + series + 4 digits (e.g. RJ19AB1234)</div>
+            <div class="error-msg">Enter a valid Indian vehicle number, e.g. RJ19AB1234</div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label for="bkOwnerName">Owner name</label><input class="input" id="bkOwnerName" placeholder="Optional"></div>
+            <div class="field"><label for="bkOwnerPhone">Mobile number *</label><input class="input" id="bkOwnerPhone" inputmode="numeric" maxlength="14" placeholder="10-digit mobile (OTP will be sent)"></div>
+          </div>
+          <div class="field">
+            <label for="bkVehicleType">Vehicle type</label>
+            <select class="input" id="bkVehicleType">
+              <option value="TWO_WHEELER">Two Wheeler</option>
+              <option value="CAR" selected>Car</option>
+              <option value="SUV">SUV</option>
+              <option value="TRUCK">Truck</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-primary btn-block btn-lg" id="toStep2Btn">Continue to slot selection <i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="wiz-step" data-step="2">
+          <div class="flex-between mb-16"><p class="text-sm text-muted" id="bkSlotCount">Available slots</p></div>
+          <div class="slot-grid" id="bkSlotGrid"></div>
+          <div class="empty-state" id="bkSlotEmpty" style="display:none">
+            <div class="empty-state__icon"><i class="fa-solid fa-ban"></i></div>
+            <h4>No free slots for this vehicle type</h4>
+            <p>Go back and choose a different vehicle type, or check the live grid.</p>
+          </div>
+          <div class="flex gap-12 mt-24">
+            <button type="button" class="btn btn-secondary" id="backToStep1Btn"><i class="fa-solid fa-arrow-left"></i> Back</button>
+            <button type="button" class="btn btn-primary btn-block" id="toStep3Btn" disabled>Continue to confirmation <i class="fa-solid fa-arrow-right"></i></button>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="wiz-step" data-step="3">
+          <div class="card" style="background:var(--surface);border-style:dashed">
+            <div class="card__body">
+              <div class="summary-row"><span>Vehicle number</span><span id="sumVehicle">—</span></div>
+              <div class="summary-row"><span>Owner</span><span id="sumOwner">—</span></div>
+              <div class="summary-row"><span>Phone</span><span id="sumPhone">—</span></div>
+              <div class="summary-row"><span>Vehicle type</span><span id="sumType">—</span></div>
+              <div class="summary-row"><span>Assigned slot</span><span id="sumSlot">—</span></div>
+              <div class="summary-row"><span>Hourly rate</span><span id="sumRate">—</span></div>
+              <div class="summary-row"><span>Check-in time</span><span id="sumTime">—</span></div>
+            </div>
+          </div>
+          <div id="bkOtp"></div>
+          <div class="flex gap-12 mt-24">
+            <button type="button" class="btn btn-secondary" id="backToStep2Btn"><i class="fa-solid fa-arrow-left"></i> Back</button>
+            <button type="button" class="btn btn-primary btn-block" id="confirmBookingBtn" disabled><i class="fa-solid fa-check"></i> Confirm booking</button>
+          </div>
+        </div>
+
+        <!-- Step 4: success -->
+        <div class="wiz-step" data-step="4">
+          <div class="empty-state">
+            <div class="empty-state__icon" style="background:var(--available-bg);color:var(--available)"><i class="fa-solid fa-circle-check"></i></div>
+            <h4>Booking confirmed</h4>
+            <p><b id="successVehicle"></b> is now checked in to slot <b id="successSlot"></b>. The live timer has started.</p>
+          </div>
+          <div class="flex gap-12 mt-24">
+            <button type="button" class="btn btn-secondary btn-block" id="bookAnotherBtn"><i class="fa-solid fa-rotate"></i> Book another vehicle</button>
+            <button type="button" class="btn btn-primary btn-block" id="viewOnGridBtn"><i class="fa-solid fa-square-parking"></i> View on live grid</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<nav class="mobile-tabbar" id="tabbarMount"></nav>
+
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+<script src="js/booking.js"></script>
+</body>
+</html>

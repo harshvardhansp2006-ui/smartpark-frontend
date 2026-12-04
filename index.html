@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartPark — Smart Parking Management System</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/dashboard.css">
+<link rel="stylesheet" href="css/responsive.css">
+<style>
+  body { background: var(--surface); }
+  .lp-nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 6vw; position: sticky; top: 0; z-index: 20;
+    background: rgba(245,247,250,0.85); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .lp-nav__brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; font-size: 18px; }
+  .lp-nav__brand .mark { width: 32px; height: 32px; border-radius: 9px; background: linear-gradient(135deg, var(--brand), #6FA0FF); display: grid; place-items: center; color: #fff; box-shadow: 0 6px 16px rgba(47,111,237,0.35); }
+  .lp-nav__links { display: flex; gap: 28px; font-size: 13.5px; font-weight: 500; color: var(--muted); }
+  .lp-nav__actions { display: flex; gap: 10px; }
+  @media (max-width: 780px) { .lp-nav__links { display: none; } }
+
+  .landing-hero {
+    display: grid; grid-template-columns: 1.05fr 0.95fr; align-items: center;
+    gap: 40px; padding: 64px 6vw 70px; max-width: 1320px; margin: 0 auto;
+  }
+  .landing-hero__eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--brand); background: var(--brand-light); padding: 6px 14px; border-radius: var(--radius-pill); }
+  .landing-hero h1 { font-size: clamp(32px, 4.6vw, 52px); letter-spacing: -0.02em; margin: 18px 0 16px; line-height: 1.08; }
+  .landing-hero p.lead { font-size: 16px; color: var(--muted); max-width: 480px; line-height: 1.65; }
+  .landing-hero__cta { display: flex; gap: 12px; margin-top: 30px; flex-wrap: wrap; }
+  .landing-hero__stats { display: flex; gap: 32px; margin-top: 42px; flex-wrap: wrap; }
+  .landing-hero__stats div span { display: block; font-family: var(--font-display); font-size: 24px; font-weight: 700; }
+  .landing-hero__stats div small { color: var(--muted); font-size: 12px; }
+
+  .landing-hero__art {
+    background: linear-gradient(160deg, var(--navy-950), var(--navy-800));
+    border-radius: 26px; padding: 26px; box-shadow: var(--shadow-navy);
+    position: relative; overflow: hidden;
+  }
+  .landing-hero__art::before { content: ''; position: absolute; width: 300px; height: 300px; border-radius: 50%; background: radial-gradient(circle, rgba(47,111,237,0.4), transparent 70%); top: -100px; right: -80px; }
+  .landing-hero__art-head { display: flex; justify-content: space-between; align-items: center; color: #fff; margin-bottom: 16px; position: relative; }
+  .landing-hero__art-head span { font-size: 12px; color: #93A3BF; }
+  .landing-hero__art .slot { animation-delay: 0s !important; }
+  .landing-hero__art .slot-grid { grid-template-columns: repeat(6, 1fr); }
+
+  .lp-section { padding: 60px 6vw; max-width: 1320px; margin: 0 auto; }
+  .lp-section__head { text-align: center; max-width: 600px; margin: 0 auto 40px; }
+  .lp-section__head h2 { font-size: clamp(24px, 3vw, 34px); letter-spacing: -0.01em; }
+  .lp-section__head p { color: var(--muted); margin-top: 10px; font-size: 14.5px; }
+
+  .feature-card { padding: 24px; }
+  .feature-card i { width: 42px; height: 42px; border-radius: 11px; background: var(--brand-light); color: var(--brand); display: grid; place-items: center; font-size: 17px; margin-bottom: 16px; }
+  .feature-card h3 { font-size: 15.5px; margin-bottom: 8px; }
+  .feature-card p { font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+
+  .lp-cta { background: linear-gradient(135deg, var(--navy-950), var(--navy-800)); border-radius: 26px; padding: 54px 6vw; text-align: center; color: #fff; margin: 0 6vw 70px; }
+  .lp-cta h2 { color: #fff; font-size: clamp(24px, 3vw, 32px); }
+  .lp-cta p { color: #93A3BF; margin: 12px 0 26px; font-size: 14.5px; }
+
+  .lp-footer { padding: 30px 6vw; border-top: 1px solid var(--border); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 12.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<nav class="lp-nav">
+  <div class="lp-nav__brand">
+    <div class="mark"><i class="fa-solid fa-square-parking"></i></div>
+    SmartPark
+  </div>
+  <div class="lp-nav__links">
+    <a href="#features">Features</a>
+    <a href="#how">How it works</a>
+    <a href="#stats">Facilities</a>
+  </div>
+  <div class="lp-nav__actions">
+    <button class="navbar__icon-btn" data-theme-toggle title="Toggle theme"><i class="fa-solid fa-moon"></i></button>
+    <a href="login.html" class="btn btn-primary btn-sm">Staff login</a>
+  </div>
+</nav>
+
+<header class="landing-hero">
+  <div>
+    <span class="landing-hero__eyebrow"><i class="fa-solid fa-signal"></i> Live slot tracking, zero guesswork</span>
+    <h1>Park smarter. Every slot, tracked in real time.</h1>
+    <p class="lead">SmartPark gives your facility a live view of every parking slot, automated check-in and check-out, instant billing, and digital receipts — all from one dashboard.</p>
+    <div class="landing-hero__cta">
+      <a href="login.html" class="btn btn-primary btn-lg"><i class="fa-solid fa-arrow-right-to-bracket"></i> Staff login</a>
+      
+    </div>
+    <div class="landing-hero__stats" id="stats">
+      <div><span class="num">72</span><small>Managed slots</small></div>
+      <div><span class="num">4</span><small>Vehicle classes</small></div>
+      <div><span class="num">24/7</span><small>Live monitoring</small></div>
+    </div>
+  </div>
+
+  <div class="landing-hero__art">
+    <div class="landing-hero__art-head">
+      <div><strong style="font-family:var(--font-display)">Ground Floor</strong><br><span>Updated just now</span></div>
+      <span class="badge badge-available" style="background:rgba(18,183,106,0.18)"><i class="fa-solid fa-circle" style="font-size:6px"></i> Live</span>
+    </div>
+    <div class="slot-grid">
+      <div class="slot available"><i class="fa-solid fa-car"></i><span class="slot__number">A-01</span><span class="slot__type">Car</span></div>
+      <div class="slot occupied"><i class="fa-solid fa-car"></i><span class="slot__number">A-02</span><span class="slot__type">Car</span></div>
+      <div class="slot available"><i class="fa-solid fa-motorcycle"></i><span class="slot__number">A-03</span><span class="slot__type">2W</span></div>
+      <div class="slot reserved"><i class="fa-solid fa-truck-monster"></i><span class="slot__number">A-04</span><span class="slot__type">SUV</span></div>
+      <div class="slot available"><i class="fa-solid fa-car"></i><span class="slot__number">A-05</span><span class="slot__type">Car</span></div>
+      <div class="slot maintenance"><i class="fa-solid fa-truck"></i><span class="slot__number">A-06</span><span class="slot__type">Truck</span></div>
+      <div class="slot occupied"><i class="fa-solid fa-car"></i><span class="slot__number">A-07</span><span class="slot__type">Car</span></div>
+      <div class="slot available"><i class="fa-solid fa-car"></i><span class="slot__number">A-08</span><span class="slot__type">Car</span></div>
+      <div class="slot available"><i class="fa-solid fa-motorcycle"></i><span class="slot__number">A-09</span><span class="slot__type">2W</span></div>
+      <div class="slot occupied"><i class="fa-solid fa-truck-monster"></i><span class="slot__number">A-10</span><span class="slot__type">SUV</span></div>
+      <div class="slot available"><i class="fa-solid fa-car"></i><span class="slot__number">A-11</span><span class="slot__type">Car</span></div>
+      <div class="slot reserved"><i class="fa-solid fa-car"></i><span class="slot__number">A-12</span><span class="slot__type">Car</span></div>
+    </div>
+    <div class="slot-legend" style="margin:18px 0 0;color:#93A3BF">
+      <div class="slot-legend__item" style="color:#93A3BF"><span class="slot-legend__swatch available"></span>Available</div>
+      <div class="slot-legend__item" style="color:#93A3BF"><span class="slot-legend__swatch occupied"></span>Occupied</div>
+      <div class="slot-legend__item" style="color:#93A3BF"><span class="slot-legend__swatch reserved"></span>Reserved</div>
+      <div class="slot-legend__item" style="color:#93A3BF"><span class="slot-legend__swatch maintenance"></span>Maintenance</div>
+    </div>
+  </div>
+</header>
+
+<section class="lp-section" id="features">
+  <div class="lp-section__head">
+    <h2>Everything a front desk needs, built in</h2>
+    <p>From the moment a car pulls up to the moment it leaves, SmartPark handles the whole flow.</p>
+  </div>
+  <div class="grid grid-4">
+    <div class="card feature-card"><i class="fa-solid fa-grip"></i><h3>Real-time slot grid</h3><p>Color-coded availability across every floor, refreshed automatically as vehicles arrive and leave.</p></div>
+    <div class="card feature-card"><i class="fa-solid fa-stopwatch"></i><h3>Live parking timer</h3><p>Each active session shows elapsed time and running fare, so nothing is billed by guesswork.</p></div>
+    <div class="card feature-card"><i class="fa-solid fa-credit-card"></i><h3>Instant payments</h3><p>Simulate cash, card, UPI or wallet payments and close a session in a couple of clicks.</p></div>
+    <div class="card feature-card"><i class="fa-solid fa-file-invoice"></i><h3>PDF receipts</h3><p>Generate a clean, downloadable receipt for every completed booking with one tap.</p></div>
+    <div class="card feature-card"><i class="fa-solid fa-car-side"></i><h3>Vehicle records</h3><p>Keep a searchable directory of every vehicle and owner that has used the facility.</p></div>
+    <div class="card feature-card"><i class="fa-solid fa-clock-rotate-left"></i><h3>Booking history</h3><p>Filter and audit every check-in and check-out, with full receipts on demand.</p></div>
+    <div class="card feature-card"><i class="fa-solid fa-chart-pie"></i><h3>Admin analytics</h3><p>Occupancy rate, daily revenue and vehicle-mix charts in a single glance.</p></div>
+    <div class="card feature-card"><i class="fa-solid fa-triangle-exclamation"></i><h3>Maintenance mode</h3><p>Pull a slot out of rotation instantly when it needs attention, and restore it just as fast.</p></div>
+  </div>
+</section>
+
+<section class="lp-section" id="how">
+  <div class="lp-section__head">
+    <h2>From arrival to receipt in three steps</h2>
+  </div>
+  <div class="grid grid-3">
+    <div class="card feature-card"><i class="fa-solid fa-square-parking"></i><h3>1. Check in</h3><p>Pick an open slot on the live grid or run the guided booking flow to register the vehicle.</p></div>
+    <div class="card feature-card"><i class="fa-solid fa-hourglass-half"></i><h3>2. Park & track</h3><p>The timer runs automatically. Fare updates live based on the slot's hourly rate.</p></div>
+    <div class="card feature-card"><i class="fa-solid fa-receipt"></i><h3>3. Check out & pay</h3><p>Confirm check-out, simulate payment, and hand over a PDF receipt — all in one flow.</p></div>
+  </div>
+</section>
+
+<div class="lp-cta">
+  <h2>Run your facility from one dashboard</h2>
+  <p>Role-based staff access, OTP-verified bookings and live billing — one dashboard for the whole facility.</p>
+  <a href="login.html" class="btn btn-primary btn-lg"><i class="fa-solid fa-rocket"></i> Open the dashboard</a>
+</div>
+
+<footer class="lp-footer">
+  <span>© 2026 SmartPark Parking Management.</span>
+  <span>HTML5 · CSS3 · Vanilla JS · Java · MySQL</span>
+</footer>
+
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

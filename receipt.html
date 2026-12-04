@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Receipt — SmartPark</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/dashboard.css">
+<link rel="stylesheet" href="css/responsive.css">
+<link rel="stylesheet" href="css/receipt.css">
+</head>
+<body>
+<div class="app-shell">
+
+  <aside class="sidebar" id="sidebarMount"></aside>
+
+  <div class="main">
+    <header class="navbar">
+      <button class="navbar__menu-btn"><i class="fa-solid fa-bars"></i></button>
+      <div><div class="navbar__title">Receipt</div><div class="navbar__subtitle">Payment confirmation</div></div>
+      <div class="navbar__actions" style="margin-left:auto">
+        <button class="navbar__icon-btn" data-theme-toggle title="Toggle theme"><i class="fa-solid fa-moon"></i></button>
+        <a href="history.html" class="btn btn-secondary btn-sm"><i class="fa-solid fa-arrow-left"></i> Back to history</a>
+      </div>
+    </header>
+
+    <main class="content">
+      <div id="receiptFound">
+        <div class="receipt-page-wrap">
+          <div class="receipt-sheet">
+            <div class="receipt-sheet__brand">
+              <div class="mark"><i class="fa-solid fa-square-parking"></i></div>
+              <h2>SmartPark</h2>
+              <p>Parking Payment Receipt</p>
+            </div>
+            <div class="receipt-sheet__status"><i class="fa-solid fa-circle-check"></i> Payment successful</div>
+            <div class="receipt-sheet__body">
+              <div class="receipt-row"><span>Receipt No.</span><span id="rcNo">—</span></div>
+              <div class="receipt-row"><span>Issued</span><span id="rcIssued">—</span></div>
+              <hr class="receipt-divider">
+              <div class="receipt-row"><span>Vehicle number</span><span id="rcVehicle">—</span></div>
+              <div class="receipt-row"><span>Vehicle type</span><span id="rcType">—</span></div>
+              <div class="receipt-row"><span>Parking slot</span><span id="rcSlot">—</span></div>
+              <hr class="receipt-divider">
+              <div class="receipt-row"><span>Check-in</span><span id="rcIn">—</span></div>
+              <div class="receipt-row"><span>Check-out</span><span id="rcOut">—</span></div>
+              <div class="receipt-row"><span>Duration</span><span id="rcDuration">—</span></div>
+              <hr class="receipt-divider">
+              <div class="receipt-row"><span>Payment method</span><span id="rcMethod">—</span></div>
+              <div class="receipt-row"><span>Transaction ref</span><span id="rcTxn">—</span></div>
+              <div class="receipt-total"><span>Total paid</span><span id="rcAmount">₹0</span></div>
+            </div>
+            <div class="receipt-sheet__qr">
+              <div class="receipt-sheet__qr-box"></div>
+              <p>Scan to verify this receipt against the SmartPark ledger. Keep this receipt for your records.</p>
+            </div>
+            <div class="receipt-sheet__foot">
+              <p>SmartPark Parking Management System</p>
+              <p>This is a system-generated receipt and does not require a signature.</p>
+            </div>
+            <div class="receipt-sheet__perf"></div>
+          </div>
+        </div>
+        <div class="receipt-actions">
+          <button class="btn btn-secondary" id="printBtn"><i class="fa-solid fa-print"></i> Print</button>
+          <button class="btn btn-primary" id="downloadPdfBtn"><i class="fa-solid fa-file-arrow-down"></i> Download PDF</button>
+        </div>
+      </div>
+
+      <div class="empty-state" id="receiptEmpty" style="display:none;max-width:460px;margin:0 auto">
+        <div class="empty-state__icon"><i class="fa-solid fa-receipt"></i></div>
+        <h4>No receipt to show</h4>
+        <p>Open a completed booking from History and choose "Download receipt" to view it here.</p>
+        <a href="history.html" class="btn btn-primary mt-16"><i class="fa-solid fa-clock-rotate-left"></i> Go to history</a>
+      </div>
+    </main>
+  </div>
+</div>
+
+<nav class="mobile-tabbar" id="tabbarMount"></nav>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+<script>
+(async function () {
+  window.SPRequireAuth();
+  const API = window.SmartParkAPI, fmt = window.SPFormat;
+
+  const params = new URLSearchParams(window.location.search);
+  const bookingId = Number(params.get('bookingId'));
+
+  let r = null;
+  if (bookingId) {
+    try {
+      r = await API.payments.receipt(bookingId); // Real call: GET /payments/{id}/receipt-data — 400 if not completed yet
+    } catch (err) {
+      r = null;
+    }
+  }
+
+  if (!r) {
+    document.getElementById('receiptFound').style.display = 'none';
+    document.getElementById('receiptEmpty').style.display = 'block';
+    return;
+  }
+
+  document.getElementById('rcNo').textContent = 'SP-' + String(r.bookingId).padStart(5, '0');
+  document.getElementById('rcIssued').textContent = fmt.dateTime(Date.now());
+  document.getElementById('rcVehicle').textContent = r.vehicleNumber;
+  document.getElementById('rcType').textContent = fmt.typeLabel(r.vehicleType);
+  document.getElementById('rcSlot').textContent = r.slotNumber;
+  document.getElementById('rcIn').textContent = fmt.dateTime(r.checkInTime);
+  document.getElementById('rcOut').textContent = fmt.dateTime(r.checkOutTime);
+  document.getElementById('rcDuration').textContent = fmt.duration(r.durationMinutes);
+  document.getElementById('rcMethod').textContent = r.paymentMethod || '—';
+  document.getElementById('rcTxn').textContent = r.transactionRef || '—';
+  document.getElementById('rcAmount').textContent = fmt.currency(r.totalAmount);
+
+  document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+  document.getElementById('downloadPdfBtn').addEventListener('click', () => {
+    if (typeof window.jspdf === 'undefined') {
+      window.SPToast('error', 'PDF library failed to load. Check your internet connection.');
+      return;
+    }
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+
+    doc.setFillColor(11, 18, 32);
+    doc.rect(0, 0, 595, 90, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(20);
+    doc.text('SmartPark', 40, 45);
+    doc.setFontSize(10);
+    doc.setTextColor(180, 195, 220);
+    doc.text('Parking Payment Receipt', 40, 62);
+
+    doc.setTextColor(20, 20, 20);
+    doc.setFontSize(11);
+    doc.text('Receipt #: SP-' + String(r.bookingId).padStart(5, '0'), 40, 120);
+    doc.text('Issued: ' + fmt.dateTime(Date.now()), 40, 138);
+
+    doc.autoTable({
+      startY: 160,
+      theme: 'grid',
+      headStyles: { fillColor: [47, 111, 237] },
+      head: [['Field', 'Detail']],
+      body: [
+        ['Vehicle number', r.vehicleNumber],
+        ['Vehicle type', fmt.typeLabel(r.vehicleType)],
+        ['Parking slot', r.slotNumber],
+        ['Check-in', fmt.dateTime(r.checkInTime)],
+        ['Check-out', fmt.dateTime(r.checkOutTime)],
+        ['Duration', fmt.duration(r.durationMinutes)],
+        ['Payment method', r.paymentMethod || '—'],
+        ['Transaction ref', r.transactionRef || '—']
+      ]
+    });
+
+    const finalY = doc.lastAutoTable.finalY + 30;
+    doc.setFontSize(13);
+    doc.setTextColor(47, 111, 237);
+    doc.text('Total paid: ' + fmt.currency(r.totalAmount), 40, finalY);
+    doc.setFontSize(9);
+    doc.setTextColor(120, 120, 120);
+    doc.text('Thank you for parking with SmartPark. This is a system-generated receipt.', 40, finalY + 26);
+
+    doc.save('SmartPark-Receipt-' + r.vehicleNumber + '.pdf');
+    window.SPToast('success', 'Receipt downloaded.', 'PDF generated');
+  });
+})();
+</script>
+</body>
+</html>

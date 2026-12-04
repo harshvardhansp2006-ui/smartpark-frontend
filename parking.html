@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live Parking — SmartPark</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/dashboard.css">
+<link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+<div class="app-shell">
+
+  <aside class="sidebar" id="sidebarMount"></aside>
+
+  <div class="main">
+    <header class="navbar">
+      <button class="navbar__menu-btn"><i class="fa-solid fa-bars"></i></button>
+      <div>
+        <div class="navbar__title">Live Parking</div>
+        <div class="navbar__subtitle">Tap an available slot to check in, an occupied slot to check out</div>
+      </div>
+      <div class="navbar__search"><i class="fa-solid fa-magnifying-glass"></i><input id="slotSearch" placeholder="Find slot number…"></div>
+      <div class="navbar__actions">
+        <button class="navbar__icon-btn" data-theme-toggle title="Toggle theme"><i class="fa-solid fa-moon"></i></button>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="page-head">
+        <div><h1>Live Parking Grid</h1><p>Real-time status for every slot in the facility · <span id="slotCount">— slots</span></p></div>
+        <a href="booking.html" class="btn btn-primary"><i class="fa-solid fa-circle-plus"></i> Guided booking</a>
+      </div>
+
+      <div class="grid grid-4 mb-16">
+        <div class="card stat-card stat-card--green"><div class="stat-card__top"><div class="stat-card__icon"><i class="fa-solid fa-circle-check"></i></div></div><div class="stat-card__value num" id="miniAvailable">—</div><div class="stat-card__label">Available</div></div>
+        <div class="card stat-card stat-card--red"><div class="stat-card__top"><div class="stat-card__icon"><i class="fa-solid fa-car"></i></div></div><div class="stat-card__value num" id="miniOccupied">—</div><div class="stat-card__label">Occupied</div></div>
+        <div class="card stat-card stat-card--amber"><div class="stat-card__top"><div class="stat-card__icon"><i class="fa-solid fa-clock"></i></div></div><div class="stat-card__value num" id="miniReserved">—</div><div class="stat-card__label">Reserved</div></div>
+        <div class="card stat-card"><div class="stat-card__top"><div class="stat-card__icon" style="background:var(--maintenance-bg);color:var(--maintenance)"><i class="fa-solid fa-screwdriver-wrench"></i></div></div><div class="stat-card__value num" id="miniMaintenance">—</div><div class="stat-card__label">Maintenance</div></div>
+      </div>
+
+      <div class="card card-pad mb-16">
+        <div class="flex-between mb-16" style="flex-wrap:wrap;gap:10px">
+          <div class="slot-legend" style="margin:0">
+            <div class="slot-legend__item"><span class="slot-legend__swatch available"></span>Available</div>
+            <div class="slot-legend__item"><span class="slot-legend__swatch occupied"></span>Occupied</div>
+            <div class="slot-legend__item"><span class="slot-legend__swatch reserved"></span>Reserved</div>
+            <div class="slot-legend__item"><span class="slot-legend__swatch maintenance"></span>Maintenance</div>
+          </div>
+        </div>
+
+        <div class="floor-tabs" id="floorTabs">
+          <button class="floor-tab active" data-floor-filter data-value="ALL">All floors</button>
+          <button class="floor-tab" data-floor-filter data-value="Ground">Ground</button>
+          <button class="floor-tab" data-floor-filter data-value="Level 1">Level 1</button>
+          <button class="floor-tab" data-floor-filter data-value="Level 2">Level 2</button>
+        </div>
+        <div class="floor-tabs" style="margin-top:-6px">
+          <button class="floor-tab active" data-type-filter data-value="ALL">All types</button>
+          <button class="floor-tab" data-type-filter data-value="TWO_WHEELER">Two wheeler</button>
+          <button class="floor-tab" data-type-filter data-value="CAR">Car</button>
+          <button class="floor-tab" data-type-filter data-value="SUV">SUV</button>
+          <button class="floor-tab" data-type-filter data-value="TRUCK">Truck</button>
+        </div>
+        <div class="floor-tabs" style="margin-top:-6px">
+          <button class="floor-tab active" data-status-filter data-value="ALL">All status</button>
+          <button class="floor-tab" data-status-filter data-value="AVAILABLE">Available</button>
+          <button class="floor-tab" data-status-filter data-value="OCCUPIED">Occupied</button>
+          <button class="floor-tab" data-status-filter data-value="RESERVED">Reserved</button>
+          <button class="floor-tab" data-status-filter data-value="MAINTENANCE">Maintenance</button>
+        </div>
+
+        <div class="slot-grid" id="slotGrid" style="margin-top:20px"></div>
+        <div class="empty-state" id="slotEmpty" style="display:none">
+          <div class="empty-state__icon"><i class="fa-solid fa-square-parking"></i></div>
+          <h4>No slots match your filters</h4>
+          <p>Try clearing a filter or searching a different slot number.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<nav class="mobile-tabbar" id="tabbarMount"></nav>
+
+<!-- Check-in modal -->
+<div class="modal-overlay" id="checkinModal">
+  <div class="modal">
+    <div class="modal__head">
+      <div><h3>Check in vehicle</h3><p id="checkinSlotLabel">Slot</p></div>
+      <button class="modal__close" data-close-modal="checkinModal"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <form id="checkinForm">
+      <div class="modal__body">
+        <div id="checkinFieldsStep">
+          <p class="text-sm text-muted mb-16" id="checkinSlotType">Type · Rate</p>
+          <div class="field" id="checkinVehicleNumberField">
+            <label for="checkinVehicleNumber">Vehicle number</label>
+            <input class="input" id="checkinVehicleNumber" placeholder="e.g. RJ19AB1234" required style="text-transform:uppercase">
+            <div class="hint">Format: 2 letters + RTO code + series + 4 digits (e.g. RJ19AB1234)</div>
+            <div class="error-msg">Enter a valid Indian vehicle number, e.g. RJ19AB1234</div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="checkinOwnerName">Owner name</label>
+              <input class="input" id="checkinOwnerName" placeholder="Optional">
+            </div>
+            <div class="field">
+              <label for="checkinOwnerPhone">Mobile number *</label>
+              <input class="input" id="checkinOwnerPhone" inputmode="numeric" maxlength="14" placeholder="10-digit mobile (OTP)">
+            </div>
+          </div>
+          <div class="field">
+            <label for="checkinVehicleType">Vehicle type</label>
+            <select class="input" id="checkinVehicleType">
+              <option value="TWO_WHEELER">Two Wheeler</option>
+              <option value="CAR">Car</option>
+              <option value="SUV">SUV</option>
+              <option value="TRUCK">Truck</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="checkinSummaryStep" style="display:none">
+          <div class="card" style="background:var(--surface);border-style:dashed">
+            <div class="card__body">
+              <div class="summary-row"><span>Vehicle number</span><span id="ciSumNumber">—</span></div>
+              <div class="summary-row"><span>Owner</span><span id="ciSumOwner">—</span></div>
+              <div class="summary-row"><span>Vehicle type</span><span id="ciSumType">—</span></div>
+              <div class="summary-row"><span>Slot</span><span id="ciSumSlot">—</span></div>
+              <div class="summary-row"><span>Rate</span><span id="ciSumRate">—</span></div>
+            </div>
+          </div>
+          <div id="ciOtp"></div>
+        </div>
+      </div>
+      <div class="modal__foot">
+        <button type="button" class="btn btn-secondary" data-close-modal="checkinModal">Cancel</button>
+        <button type="button" class="btn btn-secondary" id="checkinBackBtn" style="display:none"><i class="fa-solid fa-arrow-left"></i> Back</button>
+        <button type="button" class="btn btn-primary" id="checkinContinueBtn">Review summary <i class="fa-solid fa-arrow-right"></i></button>
+        <button type="submit" class="btn btn-primary" id="checkinSubmitBtn" style="display:none" disabled><i class="fa-solid fa-right-to-bracket"></i> Confirm check-in</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Check-out / payment modal -->
+<div class="modal-overlay" id="checkoutModal">
+  <div class="modal modal--wide">
+    <div class="modal__head">
+      <div><h3>Check-out — <span id="checkoutVehicle"></span></h3><p>Slot <span id="checkoutSlot"></span></p></div>
+      <button class="modal__close" data-close-modal="checkoutModal"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <div class="modal__body">
+      <div id="checkoutStep">
+        <div class="timer-card mb-16">
+          <span class="timer-card__label">Elapsed time</span>
+          <span class="live-dot" style="float:right;margin-top:2px">Live</span>
+          <div class="timer-card__value" id="checkoutTimerValue">00:00:00</div>
+          <div class="timer-card__meta">
+            <div class="timer-card__meta-item"><span>Vehicle type</span><b id="checkoutType">—</b></div>
+            <div class="timer-card__meta-item"><span>Checked in</span><b id="checkoutIn">—</b></div>
+            <div class="timer-card__meta-item"><span>Rate</span><b id="checkoutRate">—</b></div>
+          </div>
+        </div>
+        <div class="flex-between" style="background:var(--brand-light);border-radius:var(--radius-md);padding:16px 18px">
+          <div>
+            <div class="text-sm text-muted">Estimated charge</div>
+            <div class="text-sm" id="checkoutFareHours" style="color:var(--muted)"></div>
+          </div>
+          <div class="num" id="checkoutFareEstimate" style="font-size:26px;font-weight:700;color:var(--brand)">₹0</div>
+        </div>
+      </div>
+
+      <div id="paymentStep" style="display:none">
+        <div class="empty-state" style="padding:10px 10px 22px">
+          <div class="empty-state__icon" style="background:var(--available-bg);color:var(--available)"><i class="fa-solid fa-circle-check"></i></div>
+          <h4>Session closed</h4>
+          <p>Duration: <b id="paymentDuration"></b> · Amount due: <b id="paymentAmount"></b></p>
+        </div>
+        <label class="field" style="display:block">Choose a payment method</label>
+        <div class="grid grid-4 mb-16">
+          <button type="button" class="btn btn-secondary payment-method-btn active" data-method="CASH"><i class="fa-solid fa-money-bill"></i> Cash</button>
+          <button type="button" class="btn btn-secondary payment-method-btn" data-method="CARD"><i class="fa-solid fa-credit-card"></i> Card</button>
+          <button type="button" class="btn btn-secondary payment-method-btn" data-method="UPI"><i class="fa-solid fa-mobile-screen"></i> UPI</button>
+          <button type="button" class="btn btn-secondary payment-method-btn" data-method="WALLET"><i class="fa-solid fa-wallet"></i> Wallet</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal__foot">
+      <button type="button" class="btn btn-secondary" data-close-modal="checkoutModal">Close</button>
+      <button type="button" class="btn btn-danger" id="checkoutConfirmBtn"><i class="fa-solid fa-right-from-bracket"></i> Confirm check-out</button>
+      <button type="button" class="btn btn-primary" id="payNowBtn" style="display:none"><i class="fa-solid fa-bolt"></i> Pay now</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Reveal the Pay button only once a session has been closed.
+  document.addEventListener('DOMContentLoaded', () => {
+    const observer = new MutationObserver(() => {
+      const paying = document.getElementById('paymentStep').style.display !== 'none';
+      document.getElementById('checkoutConfirmBtn').style.display = paying ? 'none' : 'inline-flex';
+      document.getElementById('payNowBtn').style.display = paying ? 'inline-flex' : 'none';
+    });
+    observer.observe(document.getElementById('paymentStep'), { attributes: true, attributeFilter: ['style'] });
+  });
+</script>
+
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+<script src="js/parking.js"></script>
+</body>
+</html>

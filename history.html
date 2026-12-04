@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>History — SmartPark</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/dashboard.css">
+<link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+<div class="app-shell">
+
+  <aside class="sidebar" id="sidebarMount"></aside>
+
+  <div class="main">
+    <header class="navbar">
+      <button class="navbar__menu-btn"><i class="fa-solid fa-bars"></i></button>
+      <div><div class="navbar__title">Booking History</div><div class="navbar__subtitle">Every check-in and check-out, searchable</div></div>
+      <div class="navbar__search"><i class="fa-solid fa-magnifying-glass"></i><input id="historySearch" placeholder="Search vehicle or slot…"></div>
+      <div class="navbar__actions">
+        <button class="navbar__icon-btn" data-theme-toggle title="Toggle theme"><i class="fa-solid fa-moon"></i></button>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="page-head">
+        <div><h1>Booking History</h1><p><span id="historyCount">— records</span> <span data-role="OPERATOR" class="text-muted">· live sessions and your own work from the last 7 days</span></p></div>
+        <div class="flex gap-12" data-role="ADMIN" style="align-items:center;flex-wrap:wrap">
+          <input type="date" class="input" id="fromDate" title="From" style="width:150px">
+          <input type="date" class="input" id="toDate" title="To" style="width:150px">
+          <button class="btn btn-secondary" id="exportCsvBtn"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__body" style="padding-bottom:0">
+          <div class="floor-tabs">
+            <button class="floor-tab active" data-status-filter-h data-value="ALL">All</button>
+            <button class="floor-tab" data-status-filter-h data-value="ACTIVE">Active</button>
+            <button class="floor-tab" data-status-filter-h data-value="COMPLETED">Completed</button>
+          </div>
+        </div>
+
+        <div class="table-wrap" id="historyTableWrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>ID</th><th>Vehicle</th><th>Slot</th><th>Type</th><th>Check-in</th><th>Check-out</th><th>Duration</th><th>Amount</th><th>Status</th><th data-role="ADMIN">Handled by</th><th></th></tr>
+            </thead>
+            <tbody id="historyTableBody"></tbody>
+          </table>
+        </div>
+        <div class="empty-state" id="historyEmpty" style="display:none">
+          <div class="empty-state__icon"><i class="fa-solid fa-clock-rotate-left"></i></div>
+          <h4>No bookings found</h4>
+          <p>Try a different filter or search term.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<nav class="mobile-tabbar" id="tabbarMount"></nav>
+
+<div class="modal-overlay" id="detailModal">
+  <div class="modal">
+    <div class="modal__head">
+      <div><h3>Booking details</h3><p id="detailStatus"></p></div>
+      <button class="modal__close" data-close-modal="detailModal"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal__body">
+      <div class="summary-list">
+        <div class="flex-between" style="padding:9px 0;border-bottom:1px solid var(--border-soft)"><span class="text-muted text-sm">Vehicle</span><b id="detailVehicle"></b></div>
+        <div class="flex-between" style="padding:9px 0;border-bottom:1px solid var(--border-soft)"><span class="text-muted text-sm">Slot</span><b id="detailSlot"></b></div>
+        <div class="flex-between" style="padding:9px 0;border-bottom:1px solid var(--border-soft)"><span class="text-muted text-sm">Vehicle type</span><b id="detailType"></b></div>
+        <div class="flex-between" style="padding:9px 0;border-bottom:1px solid var(--border-soft)"><span class="text-muted text-sm">Check-in</span><b id="detailIn"></b></div>
+        <div class="flex-between" style="padding:9px 0;border-bottom:1px solid var(--border-soft)"><span class="text-muted text-sm">Check-out</span><b id="detailOut"></b></div>
+        <div class="flex-between" style="padding:9px 0;border-bottom:1px solid var(--border-soft)"><span class="text-muted text-sm">Duration</span><b id="detailDuration"></b></div>
+        <div class="flex-between" style="padding:9px 0"><span class="text-muted text-sm">Amount</span><b id="detailAmount"></b></div>
+      </div>
+    </div>
+    <div class="modal__foot">
+      <button type="button" class="btn btn-secondary" data-close-modal="detailModal">Close</button>
+      <button type="button" class="btn btn-primary" id="detailReceiptBtn"><i class="fa-solid fa-file-arrow-down"></i> Download receipt</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+<script src="js/history.js"></script>
+</body>
+</html>

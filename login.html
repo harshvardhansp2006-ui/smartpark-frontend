@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign in — SmartPark</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/dashboard.css">
+<link rel="stylesheet" href="css/responsive.css">
+<style>
+  body { background: var(--surface); min-height: 100vh; }
+  .auth-split { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
+  .auth-split__form { display: flex; flex-direction: column; justify-content: center; padding: 6vw 8vw; }
+  .auth-split__form-inner { width: 100%; max-width: 400px; margin: 0 auto; }
+  .auth-brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; font-size: 18px; margin-bottom: 46px; }
+  .auth-brand .mark { width: 32px; height: 32px; border-radius: 9px; background: linear-gradient(135deg, var(--brand), #6FA0FF); display: grid; place-items: center; color: #fff; }
+  .auth-split__form h1 { font-size: 26px; letter-spacing: -0.01em; }
+  .auth-split__form > .auth-split__form-inner > p.sub { color: var(--muted); font-size: 13.5px; margin: 8px 0 30px; }
+  .demo-box { background: var(--brand-light); border: 1px dashed var(--brand); border-radius: var(--radius-md); padding: 14px 16px; margin-top: 24px; }
+  .demo-box p { font-size: 12px; color: var(--brand-dark); font-weight: 600; margin-bottom: 8px; }
+  .demo-cred { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--ink-2); padding: 6px 0; }
+  .demo-cred button { background: var(--card); border: 1px solid var(--border); padding: 4px 10px; border-radius: var(--radius-sm); font-size: 11.5px; font-weight: 600; color: var(--brand); }
+  .auth-split__aside {
+    background: linear-gradient(160deg, var(--navy-950), var(--navy-800));
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 6vw; position: relative; overflow: hidden; color: #fff;
+  }
+  .auth-split__aside::before { content: ''; position: absolute; width: 340px; height: 340px; border-radius: 50%; background: radial-gradient(circle, rgba(47,111,237,0.4), transparent 70%); top: -110px; right: -90px; }
+  .auth-split__aside h2 { color: #fff; font-size: 25px; max-width: 340px; line-height: 1.3; position: relative; }
+  .auth-split__aside p { color: #93A3BF; margin: 12px 0 30px; max-width: 340px; font-size: 13.5px; position: relative; }
+  .auth-split__aside .slot-grid { grid-template-columns: repeat(5, 1fr); position: relative; }
+  .auth-foot { text-align: center; margin-top: 26px; font-size: 13px; color: var(--muted); }
+  .theme-fab { position: fixed; top: 20px; right: 20px; z-index: 10; }
+</style>
+</head>
+<body>
+<button class="navbar__icon-btn theme-fab" data-theme-toggle title="Toggle theme"><i class="fa-solid fa-moon"></i></button>
+
+<div class="auth-split">
+  <div class="auth-split__form">
+    <div class="auth-split__form-inner">
+      <a href="index.html" class="auth-brand"><div class="mark"><i class="fa-solid fa-square-parking"></i></div>SmartPark</a>
+      <h1>Welcome back</h1>
+      <p class="sub">Sign in to manage live parking, bookings and receipts.</p>
+
+      <form id="loginForm" novalidate>
+        <div class="field" id="usernameField">
+          <label for="username">Username</label>
+          <div class="input-icon-wrap">
+            <i class="fa-solid fa-user"></i>
+            <input class="input" type="text" id="username" placeholder="Your username" autocomplete="username">
+          </div>
+          <div class="error-msg">Enter your username</div>
+        </div>
+
+        <div class="field" id="passwordField">
+          <label for="password">Password</label>
+          <div class="input-icon-wrap">
+            <i class="fa-solid fa-lock"></i>
+            <input class="input" type="password" id="password" placeholder="••••••••" autocomplete="current-password">
+            <span class="toggle-eye"><i class="fa-solid fa-eye"></i></span>
+          </div>
+          <div class="error-msg">Enter your password</div>
+        </div>
+
+        <div class="flex-between mb-16">
+          <label class="checkbox-row"><input type="checkbox" id="remember"> Remember me</label>
+          <a href="forgot.html" class="text-sm" style="color:var(--brand);font-weight:600">Forgot password?</a>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block btn-lg"><i class="fa-solid fa-arrow-right-to-bracket"></i> Sign in</button>
+      </form>
+
+      <p class="auth-foot">Need an account? Ask your administrator to create one for you.</p>
+    </div>
+  </div>
+
+  <div class="auth-split__aside">
+    <span class="badge badge-available" style="width:fit-content;background:rgba(18,183,106,0.18)"><i class="fa-solid fa-circle" style="font-size:6px"></i> 72 slots live</span>
+    <h2 style="margin-top:18px">See every parking slot the moment it changes.</h2>
+    <p>Real-time occupancy, automated billing, and a receipt for every session — one dashboard for the whole facility.</p>
+    <div class="slot-grid">
+      <div class="slot available"><i class="fa-solid fa-car"></i><span class="slot__number">B-01</span><span class="slot__type">Car</span></div>
+      <div class="slot occupied"><i class="fa-solid fa-motorcycle"></i><span class="slot__number">B-02</span><span class="slot__type">2W</span></div>
+      <div class="slot available"><i class="fa-solid fa-car"></i><span class="slot__number">B-03</span><span class="slot__type">Car</span></div>
+      <div class="slot reserved"><i class="fa-solid fa-truck-monster"></i><span class="slot__number">B-04</span><span class="slot__type">SUV</span></div>
+      <div class="slot available"><i class="fa-solid fa-car"></i><span class="slot__number">B-05</span><span class="slot__type">Car</span></div>
+    </div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+<script src="js/auth.js"></script>
+</body>
+</html>
