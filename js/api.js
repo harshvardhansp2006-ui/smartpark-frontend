@@ -12,7 +12,7 @@
   'use strict';
 
   // 127.0.0.1 (not "localhost") avoids hosts-file / IPv6 / VPN resolution quirks.
-  const API_BASE = window.SMARTPARK_API_BASE || 'http://127.0.0.1:8080/api/v1';
+  const API_BASE = window.SMARTPARK_API_BASE || 'https://smartpark-backend-1.onrender.com/api/v1';
   const SESSION_KEY = 'smartpark_session_v3';
 
   class ApiError extends Error {
