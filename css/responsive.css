@@ -3,12 +3,21 @@
    Breakpoints: 1200 / 960 / 720 / 480
    ============================================================ */
 
+/* two-column layouts that collapse to one column on tablets / phones */
+.split-a { grid-template-columns: 0.9fr 1.1fr; }
+.split-b { grid-template-columns: 1.5fr 1fr; }
+.split-c { grid-template-columns: 1.3fr 1fr; }
+.grid > *, .landing-hero > *, .auth-split > * { min-width: 0; }
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+img, svg, canvas { max-width: 100%; }
+
 @media (max-width: 1200px) {
   .grid-4 { grid-template-columns: repeat(2, 1fr); }
   .grid-3 { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (max-width: 960px) {
+  .split-a, .split-b, .split-c { grid-template-columns: 1fr; }
   :root { --sidebar-w: 224px; }
   .content { padding: 22px 20px 90px; }
   .navbar { padding: 0 18px; }
@@ -32,7 +41,13 @@
 
   .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr 1fr; }
 
-  .page-head { flex-direction: column; align-items: flex-start; }
+  .page-head { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .page-head > div, .page-head .btn { max-width: 100%; }
+  /* 16px inputs stop iPhones from zooming the page when a field is tapped */
+  .input, select.input, textarea.input { font-size: 16px; }
+  .btn { min-height: 40px; }
+  .pill-tabs { max-width: 100%; overflow-x: auto; }
+  .navbar__actions { flex-wrap: nowrap; }
 
   .mobile-tabbar {
     display: flex;
@@ -76,9 +91,34 @@
   .landing-hero__art { margin: 0 auto; }
   .landing-hero__cta { justify-content: center; }
   .row-actions { justify-content: flex-start; }
+  .landing-hero__art { width: 100%; max-width: 100%; padding: 16px; }
+  .landing-hero__art .slot-grid { grid-template-columns: repeat(4, 1fr); }
+  .stat-card__value { font-size: 26px; }
+  .modal { margin: 0 8px; max-height: 92vh; overflow-y: auto; }
+  .otp-row { flex-direction: column; align-items: stretch; }
+  .otp-input { width: 100%; }
 }
 
 @media (max-width: 400px) {
   .navbar__actions { gap: 8px; }
   .page-head h1 { font-size: 20px; }
+}
+
+/* charts never push the page sideways (7 or 31 bars on a small screen) */
+.bar-chart { max-width: 100%; }
+.bar-chart__col { min-width: 0; }
+.bar-chart__label { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: clip; }
+@media (max-width: 620px) {
+  .bar-chart { gap: 5px; }
+  .bar-chart__label { font-size: 10px; }
+}
+
+/* phones: show stat cards two per row so the dashboard is not a very long scroll */
+@media (max-width: 620px) {
+  .grid-4 { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .stat-card { padding: 14px; }
+  .stat-card__value { font-size: 22px; }
+  .stat-card__label { font-size: 12px; }
+  .stat-card__delta { font-size: 11px; }
+  .stat-card__icon { width: 36px; height: 36px; font-size: 15px; }
 }
